@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Серёжа, важно!</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Nunito', sans-serif; background: #0d1117; min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 20px; }
+.bg-glow { position: fixed; width: 300px; height: 300px; border-radius: 50%; filter: blur(80px); opacity: 0.15; pointer-events: none; }
+.glow1 { background: #f9a825; top: -50px; left: -50px; }
+.glow2 { background: #e91e63; bottom: -50px; right: -50px; }
+.card { position: relative; z-index: 1; background: linear-gradient(145deg, #1c1c2e, #16213e); border: 1px solid rgba(255,255,255,0.08); border-radius: 32px; padding: 36px 28px 32px; max-width: 360px; width: 100%; text-align: center; box-shadow: 0 24px 64px rgba(0,0,0,0.6); }
+.emoji-row { font-size: 52px; margin-bottom: 12px; display: block; animation: wobble 2.5s infinite; }
+@keyframes wobble { 0%,100% { transform: rotate(-5deg) scale(1); } 25% { transform: rotate(5deg) scale(1.1); } 50% { transform: rotate(-3deg) scale(1); } 75% { transform: rotate(4deg) scale(1.05); } }
+.name { font-size: 32px; font-weight: 900; color: #f9a825; margin-bottom: 4px; }
+h1 { font-size: 22px; font-weight: 900; color: white; line-height: 1.4; margin-bottom: 6px; }
+.date-badge { display: inline-block; background: linear-gradient(135deg, #f9a825, #f57f17); color: #1a0800; font-size: 16px; font-weight: 900; padding: 6px 18px; border-radius: 99px; margin-bottom: 28px; }
+.btns { display: flex; flex-direction: column; gap: 12px; position: relative; min-height: 140px; }
+.btn-yes { background: linear-gradient(135deg, #f9a825, #e65100); color: white; border: none; border-radius: 18px; padding: 20px; font-family: 'Nunito', sans-serif; font-size: 20px; font-weight: 900; cursor: pointer; box-shadow: 0 6px 24px rgba(249,168,37,0.35); transition: transform 0.1s; }
+.btn-yes:active { transform: scale(0.96); }
+.btn-no { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.3); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 16px; font-family: 'Nunito', sans-serif; font-size: 18px; font-weight: 900; cursor: pointer; position: absolute; width: 100%; bottom: 0; left: 0; transition: font-size 0.15s, padding 0.15s; user-select: none; -webkit-user-select: none; }
+.hint { font-size: 11px; color: rgba(255,255,255,0.18); margin-top: 10px; min-height: 16px; }
+.win-card { display: none; position: relative; z-index: 1; background: linear-gradient(145deg, #0d2818, #0a1f10); border: 1px solid rgba(100,255,150,0.15); border-radius: 32px; padding: 40px 28px; max-width: 360px; width: 100%; text-align: center; box-shadow: 0 24px 64px rgba(0,0,0,0.6); }
+.win-card.show { display: block; }
+.card.hide { display: none; }
+.win-emoji { font-size: 80px; display: block; animation: popIn 0.4s ease-out; }
+@keyframes popIn { 0% { transform: scale(0) rotate(-180deg); } 70% { transform: scale(1.2) rotate(10deg); } 100% { transform: scale(1) rotate(0); } }
+.win-title { font-size: 26px; font-weight: 900; color: #69f0ae; margin: 14px 0 8px; }
+.win-sub { font-size: 15px; color: rgba(255,255,255,0.55); line-height: 1.6; }
+.confetti-piece { position: fixed; width: 10px; height: 10px; border-radius: 2px; pointer-events: none; z-index: 99; animation: fall var(--dur) ease-in forwards; }
+@keyframes fall { 0% { transform: translateY(-20px) rotate(0deg); opacity: 1; } 100% { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+</style>
+</head>
+<body>
+<div class="bg-glow glow1"></div>
+<div class="bg-glow glow2"></div>
+<div class="card" id="mainCard">
+  <span class="emoji-row">🍺🍻🥂</span>
+  <div class="name">Серёжа!</div>
+  <h1>Пойдём бухать?</h1>
+  <div class="date-badge">⚡ 16 числа ⚡</div>
+  <div class="btns" id="btns">
+    <button class="btn-yes" onclick="sayYes()">🥂 ДА, ПОГНАЛИ!</button>
+    <button class="btn-no" id="noBtn" onmouseover="escapeNo()" ontouchstart="escapeNo(event)">😒 Нет, не пойду</button>
+  </div>
+  <div class="hint" id="hint"></div>
+</div>
+<div class="win-card" id="winCard">
+  <span class="win-emoji">🎉</span>
+  <div class="win-title">Серёжа, красавчик!</div>
+  <p class="win-sub">16 числа бухаем 🍻<br>Правильное решение принято!</p>
+</div>
+<script>
+let noCount=0;
+const noBtn=document.getElementById('noBtn');
+const hint=document.getElementById('hint');
+const btns=document.getElementById('btns');
+const btnPhrases=['😒 Нет, не пойду','😅 Ну нееет...','🙄 Не хочу','😬 Нет-нет-нет','🫣 Не-а','😤 НЕТ!!!','😂 Убегаю','🙃 Не догонишь','🫠 нет нет нет','💀 помогите','😵 сдаюсь почти'];
+const hintPhrases=['Промахнулся? 😏','Кнопка живая!','Ха, не поймаешь 😂','Она боится...','Ещё разок!','Серёж, ну давай 🍺','Кнопка устала убегать','Почти поймал!','Ну Серёжааа 🥺','Ладно, сдавайся уже'];
+function escapeNo(e){if(e)e.preventDefault();noCount++;noBtn.textContent=btnPhrases[Math.min(noCount,btnPhrases.length-1)];const fontSize=Math.max(10,18-noCount*1.5);const pad=Math.max(5,16-noCount*2);noBtn.style.fontSize=fontSize+'px';noBtn.style.padding=pad+'px';const container=btns.getBoundingClientRect();const btn=noBtn.getBoundingClientRect();const maxLeft=container.width-btn.width-10;const maxTop=container.height-btn.height-10;noBtn.style.left=Math.max(0,Math.random()*maxLeft)+'px';noBtn.style.top=Math.max(0,Math.random()*maxTop)+'px';noBtn.style.bottom='auto';noBtn.style.width=Math.max(100,container.width-60-noCount*8)+'px';hint.textContent=hintPhrases[noCount%hintPhrases.length];if(navigator.vibrate)navigator.vibrate(25);}
+function sayYes(){const colors=['#f9a825','#e91e63','#00bcd4','#69f0ae','#ff5722','#9c27b0','#fff'];for(let i=0;i<80;i++){const c=document.createElement('div');c.className='confetti-piece';c.style.left=Math.random()*100+'vw';c.style.top='-10px';c.style.background=colors[Math.floor(Math.random()*colors.length)];c.style.setProperty('--dur',(1.5+Math.random()*2)+'s');c.style.animationDelay=Math.random()*0.6+'s';c.style.width=c.style.height=(6+Math.random()*8)+'px';document.body.appendChild(c);setTimeout(()=>c.remove(),4000);}document.getElementById('mainCard').classList.add('hide');document.getElementById('winCard').classList.add('show');if(navigator.vibrate)navigator.vibrate([80,40,80,40,200]);}
+</script>
+</body>
+</html>
